@@ -1,0 +1,140 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "blocks": {
+        "image_AWnrTH": {
+          "type": "image",
+          "name": "t:names.image",
+          "settings": {
+            "image": "shopify://shop_images/IMG_7341.png",
+            "link": "",
+            "image_ratio": "adapt",
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "heading": {
+          "type": "text",
+          "name": "Title",
+          "settings": {
+            "text": "<h1>{{ closest.page.title }}</h1>",
+            "width": "100%",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "h2",
+            "font": "var(--font-primary--family)",
+            "font_size": "",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "page-content": {
+          "type": "page-content",
+          "settings": {},
+          "blocks": {}
+        },
+        "ai_gen_block_fa5d66e_RT7jJN": {
+          "type": "ai_gen_block_fa5d66e",
+          "name": "Social contact buttons",
+          "settings": {
+            "heading": "Connect With Us!",
+            "message": "",
+            "text_alignment": "center",
+            "heading_size": 24,
+            "message_size": 16,
+            "desktop_width_percent": 100,
+            "padding": 30,
+            "spacing": 20,
+            "border_radius": 8,
+            "background_color": "#f4f0f4",
+            "text_color": "#110811",
+            "button_alignment": "center",
+            "button_spacing": 10,
+            "button_font_size": 16,
+            "icon_size": 20,
+            "button_background": "#442243",
+            "button_text_color": "#f4f0f4",
+            "button_border_color": "#442243",
+            "button_border_width": 0,
+            "button_border_radius": 8,
+            "button_hover_background": "#110811",
+            "button_hover_text_color": "#f4f0f4",
+            "button_hover_border_color": "#110811",
+            "footer_text": "",
+            "footer_size": 14,
+            "footer_alignment": "center",
+            "footer_text_color": "#110811",
+            "show_facebook": true,
+            "facebook_label": "Facebook",
+            "facebook_url": "https://www.facebook.com/share/1AFHa7dACQ/?mibextid=wwXIfr",
+            "show_instagram": true,
+            "instagram_label": "Instagram",
+            "instagram_url": "https://www.instagram.com/indescribable_peace_creations?igsh=MTlnamcyYXNyaHBxeQ%3D%3D&utm_source=qr",
+            "show_twitter": false,
+            "twitter_label": "Twitter",
+            "twitter_url": "",
+            "show_youtube": false,
+            "youtube_label": "YouTube",
+            "youtube_url": "",
+            "show_tiktok": false,
+            "tiktok_label": "TikTok",
+            "tiktok_url": "",
+            "show_linkedin": false,
+            "linkedin_label": "LinkedIn",
+            "linkedin_url": ""
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "image_AWnrTH",
+        "heading",
+        "page-content",
+        "ai_gen_block_fa5d66e_RT7jJN"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "gap": 32,
+        "color_scheme": "",
+        "padding-block-start": 40,
+        "padding-block-end": 80
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

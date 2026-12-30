@@ -1,0 +1,177 @@
+{% doc %}
+  @prompt
+    Create a compact, reusable product listing card for collection grids, featured collections, search results, and related products, preserving each product’s existing image, title, and live Shopify price (including compare-at sale price and a real 'from' price when variant prices differ). Keep the existing grid responsive. Put a solid rounded Quick Buy button mid-left over the image and a small pill with minus and plus buttons at bottom-right, all thumb-friendly, accessible by keyboard and screen reader, and visible without hover. Do not add vendor, swatches, reviews, or extra marketing text. On first plus or Quick Buy for a product with multiple available variants, open a compact options popover on that card, showing only its actual variant options and disabling sold-out choices. Never silently choose a variant. After choosing a valid variant, plus and minus adjust only that chosen variant's quantity in the real cart, never below zero; Quick Buy adds one and opens the theme's cart page or drawer with Checkout ready. Skip the popover for a product with one available variant. Disable adding fully sold-out products and show Sold out. Show plain in-place errors if cart actions fail. Keep the presentation calm and clean and do not alter other store styling. This is the on-card variant-picker fallback, not a deferred cart picker. Make it previewable before publishing.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-list-card-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    color: #110811;
+    font-family: inherit;
+  }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__media { position: relative; width: 100%; overflow: visible; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__image-link { display: block; position: relative; overflow: hidden; background: #f4f0f4; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__image { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1.2; object-fit: cover; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__placeholder { display:flex; align-items:center; justify-content:center; aspect-ratio:1 / 1.2; background:#f4f0f4; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__placeholder svg { width:100%; height:100%; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__empty { position:absolute; left:8px; right:8px; bottom:8px; padding:6px; text-align:center; font-size:12px; background:rgba(255,255,255,.9); }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__quick { position:absolute; z-index:2; left:8px; top:50%; transform:translateY(-50%); min-width:44px; min-height:44px; padding:0 14px; border:0; border-radius:999px; background:#442243; color:#fff; font:inherit; font-size:14px; cursor:pointer; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__quick:hover { background:#110811; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__quick:focus-visible,
+  .ai-list-card-{{ ai_gen_id }} button:focus-visible,
+  .ai-list-card-{{ ai_gen_id }} select:focus-visible,
+  .ai-list-card-{{ ai_gen_id }} a:focus-visible { outline:3px solid #19199a; outline-offset:3px; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__stepper { position:absolute; z-index:2; right:8px; bottom:8px; display:flex; align-items:center; gap:0; padding:3px; border:1px solid #442243; border-radius:999px; background:#fff; box-shadow:0 1px 5px rgba(17,8,17,.16); }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__stepper button { width:40px; height:40px; padding:0; border:0; border-radius:50%; background:transparent; color:#110811; font-size:22px; line-height:1; cursor:pointer; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__stepper button:disabled { color:#767076; cursor:not-allowed; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__quantity { min-width:24px; text-align:center; font-size:14px; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__details { padding-top:8px; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__title { display:block; color:inherit; font-size:14px; line-height:1.35; text-decoration:none; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__price { margin-top:4px; font-size:14px; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__compare { margin-left:6px; color:#625b62; text-decoration:line-through; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__popover { position:absolute; z-index:4; left:8px; right:8px; top:calc(50% + 28px); max-height:65%; overflow:auto; padding:12px; border:1px solid #e6e6e6; border-radius:8px; background:#fff; box-shadow:0 4px 16px rgba(17,8,17,.18); }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__popover[hidden] { display:none; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__option-label { display:block; margin:0 0 4px; font-size:13px; font-weight:600; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__select { width:100%; min-height:42px; margin:0 0 10px; padding:8px; border:1px solid #625b62; border-radius:5px; background:#fff; color:#110811; font:inherit; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__confirm { width:100%; min-height:44px; border:0; border-radius:999px; background:#442243; color:#fff; font:inherit; cursor:pointer; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__confirm:disabled { opacity:.55; cursor:not-allowed; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__status { min-height:1.3em; margin:5px 0 0; font-size:12px; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__status:empty { display:none; }
+  .ai-list-card-{{ ai_gen_id }} .ai-list-card__sold { position:absolute; left:8px; bottom:8px; padding:6px 10px; border-radius:999px; background:#fff; color:#110811; font-size:12px; }
+  @media (max-width: 749px) { .ai-list-card-{{ ai_gen_id }} .ai-list-card__quick { left:6px; } }
+{% endstyle %}
+
+<product-list-card-{{ ai_gen_id }} class="ai-list-card-{{ ai_gen_id }}" style="width:{{ block.settings.desktop_width_percent }}%;" {{ block.shopify_attributes }}>
+  {% assign available_count = 0 %}
+  {% for item_variant in product.variants %}{% if item_variant.available %}{% assign available_count = available_count | plus: 1 %}{% endif %}{% endfor %}
+  <div class="ai-list-card__media">
+    <a class="ai-list-card__image-link" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+      {% if product.featured_image %}<img class="ai-list-card__image" src="{{ product.featured_image | image_url: width: 900 }}" alt="{{ product.featured_image.alt | default: product.title | escape }}" loading="lazy" width="{{ product.featured_image.width }}" height="{{ product.featured_image.height }}">
+      {% else %}<div class="ai-list-card__placeholder">{{ 'product-apparel-1' | placeholder_svg_tag }}<span class="ai-list-card__empty">Add a product image</span></div>{% endif %}
+    </a>
+    {% if available_count > 0 %}
+      <button class="ai-list-card__quick" type="button" data-action="quick" aria-label="Quick buy {{ product.title | escape }}">Quick Buy</button>
+      <div class="ai-list-card__stepper" aria-label="Cart quantity for {{ product.title | escape }}">
+        <button type="button" data-action="minus" aria-label="Remove one {{ product.title | escape }}" disabled>−</button>
+        <span class="ai-list-card__quantity" aria-live="polite">0</span>
+        <button type="button" data-action="plus" aria-label="Add one {{ product.title | escape }}">+</button>
+      </div>
+    {% else %}<span class="ai-list-card__sold">Sold out</span>{% endif %}
+    <div class="ai-list-card__popover" hidden role="group" aria-label="Choose product options">
+      <div class="ai-list-card__fields"></div>
+      <button type="button" class="ai-list-card__confirm" data-action="confirm" disabled>Continue</button>
+      <p class="ai-list-card__status" role="status" aria-live="polite"></p>
+    </div>
+    <script type="application/json" class="ai-list-card__data">{{ product | json }}</script>
+  </div>
+  <div class="ai-list-card__details">
+    <a class="ai-list-card__title" href="{{ product.url }}">{{ product.title | escape }}</a>
+    <div class="ai-list-card__price">
+      {% if product.price_varies %}From {{ product.price_min | money }}{% else %}{{ product.price | money }}{% endif %}
+      {% if product.compare_at_price_max > product.price_min %}<span class="ai-list-card__compare">{{ product.compare_at_price_max | money }}</span>{% endif %}
+    </div>
+  </div>
+</product-list-card-{{ ai_gen_id }}>
+
+<script>
+(function(){
+  const tag='product-list-card-{{ ai_gen_id }}';
+  if(customElements.get(tag)) return;
+  class ProductListCard extends HTMLElement {
+    connectedCallback(){
+      this.product=JSON.parse(this.querySelector('.ai-list-card__data').textContent);
+      this.popover=this.querySelector('.ai-list-card__popover');
+      this.fields=this.querySelector('.ai-list-card__fields');
+      this.status=this.querySelector('.ai-list-card__status');
+      this.confirm=this.querySelector('[data-action="confirm"]');
+      this.quantity=this.querySelector('.ai-list-card__quantity');
+      this.selected=null; this.pending=null;
+      this.addEventListener('click',e=>this.handleClick(e));
+      this.addEventListener('change',()=>this.updateVariantChoice());
+      this.syncQuantity();
+    }
+    async syncQuantity(){
+      try { const r=await fetch((window.Shopify&&Shopify.routes&&Shopify.routes.root||'/')+'cart.js'); if(!r.ok)return; const cart=await r.json(); const id=this.selected?this.selected.id:null; let n=0; for(const line of cart.items){ if(id&&line.variant_id===id)n+=line.quantity; } this.quantity.textContent=n; this.querySelector('[data-action="minus"]').disabled=n===0; }
+      catch(e){}
+    }
+    async handleClick(e){
+      const button=e.target.closest('button[data-action]'); if(!button)return;
+      const action=button.dataset.action;
+      if(action==='quick'||action==='plus'){
+        this.pending=action;
+        const available=this.product.variants.filter(v=>v.available);
+        if(available.length===1){ this.selected=available[0]; await this.runPending(); }
+        else this.openPicker();
+      } else if(action==='minus'){
+        if(!this.selected){ this.pending='minus'; this.openPicker(); return; }
+        await this.changeQuantity(-1);
+      } else if(action==='confirm'){
+        const variant=this.findSelectedVariant();
+        if(!variant||!variant.available){this.status.textContent='Choose an available option.';return;}
+        this.selected=variant; this.popover.hidden=true; await this.runPending();
+      }
+    }
+    openPicker(){
+      this.status.textContent=''; this.fields.replaceChildren();
+      const available=this.product.variants.filter(v=>v.available);
+      const opts=this.product.options||[];
+      opts.forEach((name,index)=>{
+        const label=document.createElement('label'); label.className='ai-list-card__option-label'; label.textContent=name;
+        const select=document.createElement('select'); select.className='ai-list-card__select'; select.dataset.optionIndex=index; select.setAttribute('aria-label',name);
+        const values=[...new Set(this.product.variants.map(v=>v.options[index]))];
+        const blank=document.createElement('option'); blank.value=''; blank.textContent='Choose '+name; select.append(blank);
+        values.forEach(value=>{ const option=document.createElement('option'); option.value=value; option.textContent=value; const possible=this.product.variants.some(v=>v.available&&v.options[index]===value); option.disabled=!possible; select.append(option); });
+        this.fields.append(label,select);
+      });
+      this.confirm.disabled=true; this.popover.hidden=false;
+      const first=this.fields.querySelector('select'); if(first)first.focus();
+    }
+    updateVariantChoice(){
+      const selects=[...this.fields.querySelectorAll('select')];
+      const complete=selects.length>0&&selects.every(s=>s.value);
+      const variant=complete?this.findSelectedVariant():null;
+      this.confirm.disabled=!variant||!variant.available;
+      if(complete&&(!variant||!variant.available))this.status.textContent='That combination is unavailable.'; else this.status.textContent='';
+    }
+    findSelectedVariant(){
+      const values=[...this.fields.querySelectorAll('select')].map(s=>s.value);
+      return this.product.variants.find(v=>v.options.every((value,index)=>value===values[index]));
+    }
+    async runPending(){ const action=this.pending; this.pending=null; if(action==='minus'){await this.changeQuantity(-1);return;} if(action==='plus'){await this.changeQuantity(1);return;} if(action==='quick'){ await this.changeQuantity(1); if(this.status.textContent==='') this.openCart(); } }
+    async changeQuantity(delta){
+      if(!this.selected){this.status.textContent='Choose an option first.';return;}
+      const current=Number(this.quantity.textContent)||0;
+      if(delta<0&&current===0)return;
+      this.status.textContent='';
+      try{
+        const root=(window.Shopify&&Shopify.routes&&Shopify.routes.root)||'/';
+        if(delta>0){ const r=await fetch(root+'cart/add.js',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({items:[{id:this.selected.id,quantity:delta}]})}); if(!r.ok)throw new Error(); await r.json(); }
+        else { const cartResponse=await fetch(root+'cart.js'); if(!cartResponse.ok)throw new Error(); const cart=await cartResponse.json(); const line=cart.items.find(item=>item.variant_id===this.selected.id); if(!line)return; const r=await fetch(root+'cart/change.js',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({id:line.key,quantity:Math.max(0,line.quantity-1)})}); if(!r.ok)throw new Error(); await r.json(); }
+        await this.syncQuantity();
+        document.dispatchEvent(new CustomEvent('cart:updated',{bubbles:true,detail:{productId:this.product.id,variantId:this.selected.id}}));
+      }catch(error){this.status.textContent='Cart could not be updated. Please try again.';}
+    }
+    openCart(){
+      const drawer=document.querySelector('cart-drawer-component, cart-drawer, #cart-drawer');
+      if(drawer){ if(typeof drawer.open==='function')drawer.open(); else drawer.setAttribute('open',''); }
+      else window.location.assign((window.Shopify&&Shopify.routes&&Shopify.routes.root||'/')+'cart');
+    }
+  }
+  customElements.define(tag,ProductListCard);
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Product listing card",
+  "settings": [
+    {"type":"range","id":"desktop_width_percent","label":"Desktop width","min":50,"max":100,"step":5,"unit":"%","default":100}
+  ],
+  "presets": [{"name":"Product listing card"}],
+  "tag": null,
+  "class": "product-listing-card"
+}
+{% endschema %}

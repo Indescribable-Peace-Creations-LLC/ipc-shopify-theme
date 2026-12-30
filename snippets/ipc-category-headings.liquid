@@ -1,0 +1,22 @@
+{%- comment -%} IPC: smaller headings inside the collection description (added 2026-09-30, test theme only) {%- endcomment -%}
+{%- if template.name == 'collection' -%}
+<style id="ipc-category-headings">
+  .shopify-section[id^="shopify-section-template--"][id$="__section"] rte-formatter.rte h2 {
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: normal;
+    text-transform: none;
+    margin-block: 1.5em 0.5em;
+  }
+  .shopify-section[id^="shopify-section-template--"][id$="__section"] rte-formatter.rte h2:first-child {
+    margin-block-start: 0;
+  }
+  @media screen and (max-width: 749px) {
+    .shopify-section[id^="shopify-section-template--"][id$="__section"] rte-formatter.rte h2 {
+      font-size: 1.1rem;
+      margin-block: 1.25em 0.4em;
+    }
+  }
+</style>
+{%- endif -%}

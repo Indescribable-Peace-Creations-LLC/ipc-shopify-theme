@@ -1,0 +1,55 @@
+/* IPC redesign overrides — upload as assets/ipc-redesign.css on the THEME COPY.
+Scoped so it never touches the custom Quick Buy / -/+ card code (.ipc-qb*, quick-buy*). */
+:root{
+--ipc-ivory:#FAF7F2; --ipc-ink:#141414; --ipc-gold:#B8923A; --ipc-gold-dark:#9C7A2E;
+--ipc-pale-gold:#E9D9A6; --ipc-line:#E6DFD2; --ipc-radius:12px;
+}
+body{background:var(--ipc-ivory);color:var(--ipc-ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.h1,.h2,.h3{letter-spacing:-.01em;font-weight:500}
+/* Pill buttons in gold (primary) — excludes Quick Buy controls */
+.product-form__submit,button.button--primary,a.button--primary,.shopify-payment-button__button--unbranded{
+border-radius:999px!important;background:var(--ipc-gold);color:#fff;border-color:var(--ipc-gold);
+min-height:48px;padding-inline:28px;font-weight:600;letter-spacing:.02em;transition:background .2s}
+.product-form__submit:hover,.button--primary:hover{background:var(--ipc-gold-dark);border-color:var(--ipc-gold-dark)}
+.button--secondary{background:transparent!important;color:var(--ipc-ink)!important;border:1px solid var(--ipc-ink)!important}
+/* Uniform square card images on ivory, soft radius */
+.product-card img,.card-gallery img,.product-media img{border-radius:var(--ipc-radius)}
+.product-card .card-gallery,.product-card__media{aspect-ratio:1/1;background:#fff;border-radius:var(--ipc-radius);overflow:hidden}
+.product-card .card-gallery img{object-fit:contain}
+/* Thin borders */
+hr,.ipc-line{border-color:var(--ipc-line)}
+/* Announcement bar */
+.announcement-bar,[class*="announcement"]{background:var(--ipc-ink);color:var(--ipc-ivory);font-size:13px;letter-spacing:.04em}
+/* Sticky buy box on desktop */
+@media(min-width:990px){.product-details,.product-information__details{position:sticky;top:96px;align-self:start}}
+/* Tap targets */
+@media(max-width:749px){a,button,summary{min-height:44px}.product-grid{gap:12px!important}}
+/* Calm motion */
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* --- IPC components --- */
+.ipc-promises{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0;padding:0;list-style:none;font-size:13px}
+.ipc-promises li{border:1px solid var(--ipc-line);border-radius:var(--ipc-radius);padding:10px 12px;display:flex;gap:8px;align-items:center;background:#fff}
+.ipc-promises svg{flex:0 0 18px;color:var(--ipc-gold)}
+.ipc-tabs details{border-top:1px solid var(--ipc-line);padding:14px 0}
+.ipc-tabs details:last-child{border-bottom:1px solid var(--ipc-line)}
+.ipc-tabs summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.ipc-tabs summary::-webkit-details-marker{display:none}
+.ipc-tabs summary::after{content:"+";font-size:20px;color:var(--ipc-gold)}
+.ipc-tabs details[open] summary::after{content:"–"}
+.ipc-tabs .ipc-tab-body{padding-top:10px;font-size:15px;line-height:1.6}
+.ipc-size-table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.ipc-size-table th,.ipc-size-table td{border:1px solid var(--ipc-line);padding:6px 8px;text-align:center}
+.ipc-size-table thead th{background:var(--ipc-ink);color:var(--ipc-ivory)}
+.ipc-size-wrap{overflow-x:auto}
+.ipc-verse{background:var(--ipc-ink);color:var(--ipc-ivory);text-align:center;padding:64px 20px}
+.ipc-verse blockquote{font-family:var(--font-heading--family,"Playfair Display",Georgia,serif);font-size:clamp(20px,3vw,32px);line-height:1.35;max-width:820px;margin:0 auto}
+.ipc-verse cite{display:block;margin-top:16px;color:var(--ipc-pale-gold);font-style:normal;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+.ipc-ctl{max-width:1200px;margin:0 auto;padding:48px 20px}
+.ipc-ctl h2{text-align:center;margin-bottom:24px}
+.ipc-ctl__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+@media(max-width:749px){.ipc-ctl__grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+.ipc-ctl__card a{color:inherit;text-decoration:none}
+.ipc-ctl__card img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;border-radius:var(--ipc-radius)}
+.ipc-ctl__card p{margin:8px 0 2px;font-size:14px}.ipc-ctl__price{color:var(--ipc-gold-dark);font-weight:600}
+
+.section h1,.section h2,h1,h2{font-family:var(--font-heading--family,'Playfair Display'),serif}

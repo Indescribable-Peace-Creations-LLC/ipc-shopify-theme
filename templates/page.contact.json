@@ -1,0 +1,204 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "blocks": {
+        "ai_gen_block_fa5d66e_AVDXKE": {
+          "type": "ai_gen_block_fa5d66e",
+          "settings": {
+            "heading": "Connect With Us!",
+            "message": "",
+            "text_alignment": "center",
+            "heading_size": 24,
+            "message_size": 16,
+            "desktop_width_percent": 100,
+            "padding": 30,
+            "spacing": 20,
+            "border_radius": 8,
+            "background_color": "#f4f0f4",
+            "text_color": "#110811",
+            "button_alignment": "center",
+            "button_spacing": 10,
+            "button_font_size": 16,
+            "icon_size": 20,
+            "button_background": "#442243",
+            "button_text_color": "#f4f0f4",
+            "button_border_color": "#442243",
+            "button_border_width": 0,
+            "button_border_radius": 8,
+            "button_hover_background": "#110811",
+            "button_hover_text_color": "#f4f0f4",
+            "button_hover_border_color": "#110811",
+            "footer_text": "We'd love to hear from you! Alternatively Fill out the form below and we can get back to you via email!",
+            "footer_size": 14,
+            "footer_alignment": "center",
+            "footer_text_color": "#110811",
+            "show_facebook": true,
+            "facebook_label": "Facebook",
+            "facebook_url": "https://www.facebook.com/share/164bpFQHmj/?mibextid=wwXIfr",
+            "show_instagram": true,
+            "instagram_label": "Instagram",
+            "instagram_url": "https://www.instagram.com/indescribable_peace_creations?igsh=MTlnamcyYXNyaHBxeQ%3D%3D&utm_source=qr",
+            "show_twitter": false,
+            "twitter_label": "Twitter",
+            "twitter_url": "",
+            "show_youtube": false,
+            "youtube_label": "YouTube",
+            "youtube_url": "",
+            "show_tiktok": false,
+            "tiktok_label": "TikTok",
+            "tiktok_url": "",
+            "show_linkedin": false,
+            "linkedin_label": "LinkedIn",
+            "linkedin_url": ""
+          },
+          "blocks": {}
+        },
+        "title": {
+          "type": "text",
+          "name": "t:names.title",
+          "settings": {
+            "text": "<h1>Contact</h1>",
+            "width": "100%",
+            "max_width": "normal",
+            "alignment": "center",
+            "type_preset": "h2",
+            "font": "var(--font-primary--family)",
+            "font_size": "",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "content": {
+          "type": "text",
+          "name": "t:names.content",
+          "settings": {
+            "text": "",
+            "width": "100%",
+            "max_width": "narrow",
+            "alignment": "center",
+            "type_preset": "rte",
+            "font": "var(--font-primary--family)",
+            "font_size": "",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_fa5d66e_AVDXKE",
+        "title",
+        "content"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "gap": 32,
+        "color_scheme": "",
+        "padding-block-start": 40,
+        "padding-block-end": 0
+      }
+    },
+    "form": {
+      "type": "section",
+      "blocks": {
+        "contact_form_UwiCkQ": {
+          "type": "contact-form",
+          "settings": {
+            "width": "custom",
+            "custom_width": 50,
+            "width_mobile": "custom",
+            "custom_width_mobile": 100,
+            "inherit_color_scheme": true,
+            "color_scheme": "",
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "submit-button": {
+              "type": "contact-form-submit-button",
+              "static": true,
+              "settings": {
+                "label": "Submit",
+                "style_class": "button",
+                "width": "fit-content",
+                "custom_width": 100,
+                "width_mobile": "fit-content",
+                "custom_width_mobile": 100
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": []
+        }
+      },
+      "block_order": [
+        "contact_form_UwiCkQ"
+      ],
+      "name": "t:names.contact_form",
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "center",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 32,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "color_scheme": "scheme-1",
+        "background_media": "none",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_radius": 0,
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "padding-block-start": 32,
+        "padding-block-end": 84
+      }
+    }
+  },
+  "order": [
+    "main",
+    "form"
+  ]
+}

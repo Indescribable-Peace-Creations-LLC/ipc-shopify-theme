@@ -1,0 +1,31 @@
+{%- comment -%} snippets/ipc-pdp-tabs.liquid — Description / Size chart / Shipping & returns.
+Size chart comes from product metafield custom.size_chart (type: multi-line text / rich HTML) OR
+a page whose handle is set in metafield custom.size_chart_page (e.g. "size-chart-gildan-5000").
+The Size chart tab hides itself when neither is set (mugs, candles, etc.). {%- endcomment -%}
+<div class="ipc-tabs">
+  <details open>
+    <summary>Description</summary>
+    <div class="ipc-tab-body rte">{{ product.description }}</div>
+  </details>
+  {%- assign sc_page_handle = product.metafields.custom.size_chart_page.value | default: product.metafields.custom.size_chart_page -%}
+  {%- if product.metafields.custom.size_chart != blank or sc_page_handle != blank -%}
+  <details>
+    <summary>Size chart</summary>
+    <div class="ipc-tab-body ipc-size-wrap">
+      {%- if product.metafields.custom.size_chart != blank -%}
+        {{ product.metafields.custom.size_chart }}
+      {%- else -%}
+        {{ pages[sc_page_handle].content }}
+      {%- endif -%}
+    </div>
+  </details>
+  {%- endif -%}
+  <details>
+    <summary>Shipping &amp; returns</summary>
+    <div class="ipc-tab-body">
+      <p>Every item is made to order after you buy, then shipped. Items from one order may arrive in separate packages. We ship to the United States and Canada; shipping is calculated at checkout and you'll get a tracking number by email.</p>
+      <p>Return unworn, unused items within 14 days of delivery (you pay return shipping). If something arrives damaged, misprinted or wrong, contact us within 14 days with a photo for a free replacement or full refund.</p>
+      <p><a href="/policies/shipping-policy">Shipping policy</a> · <a href="/policies/refund-policy">Refund policy</a> · <a href="/pages/faq">FAQ</a></p>
+    </div>
+  </details>
+</div>

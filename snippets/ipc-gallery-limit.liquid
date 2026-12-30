@@ -1,0 +1,21 @@
+{%- comment -%} IPC: show first 6 product images on desktop, with a button to show all. Render once in theme.liquid before </body> on product pages. {%- endcomment -%}
+<style>
+@media(min-width:750px){
+ .media-gallery__grid:not(.ipc-all)>li:nth-child(n+7){display:none!important}
+ .ipc-more-photos{display:block;margin:16px auto 8px;padding:12px 28px;border:1px solid #141414;border-radius:999px;background:transparent;color:#141414;font-weight:600;cursor:pointer}
+ .product-details.sticky-content--desktop{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 110px);overflow-y:auto}
+}
+@media(max-width:749px){.ipc-more-photos{display:none}}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ document.querySelectorAll('.media-gallery__grid').forEach(function(g){
+  var n=g.children.length;if(n<=6)return;
+  var b=document.createElement('button');b.type='button';b.className='ipc-more-photos';
+  b.textContent='Show all '+n+' photos';
+  b.addEventListener('click',function(){var open=g.classList.toggle('ipc-all');
+   b.textContent=open?'Show fewer photos':'Show all '+n+' photos';
+   if(!open)g.scrollIntoView({behavior:'smooth',block:'start'});});
+  g.insertAdjacentElement('afterend',b);});
+});
+</script>

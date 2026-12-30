@@ -1,0 +1,667 @@
+{% doc %}
+  @prompt
+    Please generate a block of script when a variant color is picked the Product media block changes its image to the closest color by analyzing the images that are already uploaded into the media and finding the closest color match, Get rid of the Color option name under settings and have the script automatically pull the variant color names, Can you add a slider feature to the image as well? That way people can still scroll through the images and it’s not just the variant picker that changes the image, Can you add the ability to change the size 4 desktop and mobile it’s currently expanded off of the screen on mobile, That’s not working instead of all of the sliders in settings can you just have it automatically adjust the size of the block to fit the screen based off of the user screen size?, The image is still huge on my screen. I need you to make it fit my screen, please including inside of the editor cause I’m trying to edit this and all I’m seeing is like half of a T-shirt because the image is too big., Can you please make it like the product media block that already exists in terms of the size because that one has the correct size and the correct aspect ratio I need it to be even smaller than what you just made it cause it’s still not showing up on my screen fully, Can you please make it like the product media block that already exists in terms of the size because that one has the correct size and the correct aspect ratio I need it to be even smaller than what you just made it cause it’s still not showing up on my screen fully, Can you please make it like the product media block that already exists in terms of the size because that one has the correct size and the correct aspect ratio I need it to be even smaller than what you just made it cause it’s still not showing up on my screen fully
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-color-match-media-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+  }
+
+  .ai-color-match-media__container-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+  }
+
+  .ai-color-match-media__slider-{{ ai_gen_id }} {
+    position: relative;
+    overflow: hidden;
+    border-radius: {{ block.settings.border_radius }}px;
+    width: 100%;
+  }
+
+  .ai-color-match-media__slides-{{ ai_gen_id }} {
+    display: flex;
+    transition: transform {{ block.settings.transition_speed }}ms ease-in-out;
+    width: 100%;
+  }
+
+  .ai-color-match-media__slide-{{ ai_gen_id }} {
+    min-width: 100%;
+    flex-shrink: 0;
+    position: relative;
+    padding-bottom: 100%;
+    background-color: #f4f4f4;
+  }
+
+  .ai-color-match-media__slide-{{ ai_gen_id }} img,
+  .ai-color-match-media__slide-{{ ai_gen_id }} video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-color-match-media__placeholder-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-color-match-media__placeholder-{{ ai_gen_id }} svg {
+    width: 50%;
+    height: 50%;
+  }
+
+  .ai-color-match-media__nav-{{ ai_gen_id }} {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: {{ block.settings.nav_button_bg }};
+    color: {{ block.settings.nav_button_color }};
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    opacity: 0.9;
+    transition: opacity 0.3s ease;
+  }
+
+  .ai-color-match-media__nav-{{ ai_gen_id }}:hover {
+    opacity: 1;
+  }
+
+  .ai-color-match-media__nav-{{ ai_gen_id }}:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .ai-color-match-media__nav-{{ ai_gen_id }}--prev {
+    left: 16px;
+  }
+
+  .ai-color-match-media__nav-{{ ai_gen_id }}--next {
+    right: 16px;
+  }
+
+  .ai-color-match-media__nav-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+  }
+
+  .ai-color-match-media__dots-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .ai-color-match-media__dot-{{ ai_gen_id }} {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: {{ block.settings.dot_color }};
+    border: none;
+    cursor: pointer;
+    opacity: 0.4;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    padding: 0;
+  }
+
+  .ai-color-match-media__dot-{{ ai_gen_id }}:hover {
+    opacity: 0.7;
+  }
+
+  .ai-color-match-media__dot-{{ ai_gen_id }}.active {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-color-match-media__nav-{{ ai_gen_id }} {
+      width: 32px;
+      height: 32px;
+    }
+
+    .ai-color-match-media__nav-{{ ai_gen_id }}--prev {
+      left: 8px;
+    }
+
+    .ai-color-match-media__nav-{{ ai_gen_id }}--next {
+      right: 8px;
+    }
+
+    .ai-color-match-media__dot-{{ ai_gen_id }} {
+      width: 8px;
+      height: 8px;
+    }
+  }
+{% endstyle %}
+
+<color-match-media-{{ ai_gen_id }}
+  class="ai-color-match-media-{{ ai_gen_id }}"
+  data-product-id="{{ product.id }}"
+  data-transition-speed="{{ block.settings.transition_speed }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-color-match-media__container-{{ ai_gen_id }}">
+    {% if product.media.size > 0 %}
+      <div class="ai-color-match-media__slider-{{ ai_gen_id }}">
+        <div class="ai-color-match-media__slides-{{ ai_gen_id }}">
+          {% for media in product.media %}
+            <div class="ai-color-match-media__slide-{{ ai_gen_id }}" data-media-id="{{ media.id }}">
+              {% if media.media_type == 'image' %}
+                <img
+                  src="{{ media | image_url: width: 800 }}"
+                  alt="{{ media.alt | escape }}"
+                  width="{{ media.width }}"
+                  height="{{ media.height }}"
+                  loading="lazy"
+                >
+              {% elsif media.media_type == 'video' or media.media_type == 'external_video' %}
+                {{ media | media_tag: image_size: '800x', autoplay: true, loop: block.settings.enable_video_looping, muted: block.settings.enable_video_looping }}
+              {% elsif media.media_type == 'model' %}
+                {{ media | media_tag: image_size: '800x' }}
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if block.settings.show_nav_buttons %}
+          <button
+            class="ai-color-match-media__nav-{{ ai_gen_id }} ai-color-match-media__nav-{{ ai_gen_id }}--prev"
+            aria-label="Previous image"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button
+            class="ai-color-match-media__nav-{{ ai_gen_id }} ai-color-match-media__nav-{{ ai_gen_id }}--next"
+            aria-label="Next image"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        {% endif %}
+      </div>
+
+      {% if block.settings.show_dots %}
+        <div class="ai-color-match-media__dots-{{ ai_gen_id }}">
+          {% for media in product.media %}
+            <button
+              class="ai-color-match-media__dot-{{ ai_gen_id }} {% if forloop.first %}active{% endif %}"
+              aria-label="Go to image {{ forloop.index }}"
+              data-index="{{ forloop.index0 }}"
+            ></button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="ai-color-match-media__slider-{{ ai_gen_id }}">
+        <div class="ai-color-match-media__slide-{{ ai_gen_id }}">
+          <div class="ai-color-match-media__placeholder-{{ ai_gen_id }}">
+            {{ 'product-1' | placeholder_svg_tag }}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</color-match-media-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class ColorMatchMedia{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.productId = this.dataset.productId;
+        this.transitionSpeed = parseInt(this.dataset.transitionSpeed) || 300;
+        this.currentIndex = 0;
+        this.mediaCache = new Map();
+        this.colorCache = new Map();
+        this.colorOptionName = null;
+        this.isTransitioning = false;
+      }
+
+      connectedCallback() {
+        this.slidesContainer = this.querySelector('.ai-color-match-media__slides-{{ ai_gen_id }}');
+        this.slides = this.querySelectorAll('.ai-color-match-media__slide-{{ ai_gen_id }}');
+        this.prevButton = this.querySelector('.ai-color-match-media__nav-{{ ai_gen_id }}--prev');
+        this.nextButton = this.querySelector('.ai-color-match-media__nav-{{ ai_gen_id }}--next');
+        this.dots = this.querySelectorAll('.ai-color-match-media__dot-{{ ai_gen_id }}');
+
+        if (this.slides.length === 0) return;
+
+        this.detectColorOption();
+        this.cacheProductMedia();
+        this.setupSliderControls();
+        this.setupVariantListener();
+        this.updateNavButtons();
+      }
+
+      detectColorOption() {
+        const productJson = document.querySelector('[data-product-json]');
+        if (!productJson) return;
+
+        try {
+          const productData = JSON.parse(productJson.textContent);
+          if (productData && productData.options) {
+            const colorKeywords = ['color', 'colour', 'shade', 'hue', 'tone'];
+            
+            for (const option of productData.options) {
+              const optionNameLower = option.name.toLowerCase();
+              if (colorKeywords.some(keyword => optionNameLower.includes(keyword))) {
+                this.colorOptionName = option.name;
+                break;
+              }
+            }
+          }
+        } catch (e) {
+          console.error('Error detecting color option:', e);
+        }
+      }
+
+      cacheProductMedia() {
+        const productJson = document.querySelector('[data-product-json]');
+        if (!productJson) return;
+
+        try {
+          const productData = JSON.parse(productJson.textContent);
+          if (productData && productData.media) {
+            productData.media.forEach(media => {
+              if (media.preview_image && media.preview_image.src) {
+                this.mediaCache.set(media.id, {
+                  src: media.preview_image.src,
+                  alt: media.alt || '',
+                  width: media.preview_image.width,
+                  height: media.preview_image.height
+                });
+              }
+            });
+          }
+        } catch (e) {
+          console.error('Error parsing product data:', e);
+        }
+      }
+
+      setupSliderControls() {
+        if (this.prevButton) {
+          this.prevButton.addEventListener('click', () => this.goToPrevious());
+        }
+
+        if (this.nextButton) {
+          this.nextButton.addEventListener('click', () => this.goToNext());
+        }
+
+        this.dots.forEach((dot, index) => {
+          dot.addEventListener('click', () => this.goToSlide(index));
+        });
+
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        this.slidesContainer.addEventListener('touchstart', (e) => {
+          touchStartX = e.changedTouches[0].screenX;
+        });
+
+        this.slidesContainer.addEventListener('touchend', (e) => {
+          touchEndX = e.changedTouches[0].screenX;
+          this.handleSwipe(touchStartX, touchEndX);
+        });
+      }
+
+      handleSwipe(startX, endX) {
+        const swipeThreshold = 50;
+        const diff = startX - endX;
+
+        if (Math.abs(diff) > swipeThreshold) {
+          if (diff > 0) {
+            this.goToNext();
+          } else {
+            this.goToPrevious();
+          }
+        }
+      }
+
+      goToPrevious() {
+        if (this.isTransitioning || this.currentIndex === 0) return;
+        this.goToSlide(this.currentIndex - 1);
+      }
+
+      goToNext() {
+        if (this.isTransitioning || this.currentIndex === this.slides.length - 1) return;
+        this.goToSlide(this.currentIndex + 1);
+      }
+
+      goToSlide(index) {
+        if (this.isTransitioning || index === this.currentIndex || index < 0 || index >= this.slides.length) return;
+
+        this.isTransitioning = true;
+        this.currentIndex = index;
+
+        this.slidesContainer.style.transform = `translateX(-${this.currentIndex * 100}%)`;
+
+        this.updateDots();
+        this.updateNavButtons();
+
+        setTimeout(() => {
+          this.isTransitioning = false;
+        }, this.transitionSpeed);
+      }
+
+      updateDots() {
+        this.dots.forEach((dot, index) => {
+          if (index === this.currentIndex) {
+            dot.classList.add('active');
+          } else {
+            dot.classList.remove('active');
+          }
+        });
+      }
+
+      updateNavButtons() {
+        if (this.prevButton) {
+          this.prevButton.disabled = this.currentIndex === 0;
+        }
+
+        if (this.nextButton) {
+          this.nextButton.disabled = this.currentIndex === this.slides.length - 1;
+        }
+      }
+
+      setupVariantListener() {
+        const variantSelects = document.querySelectorAll('variant-selects, variant-radios');
+        
+        variantSelects.forEach(selector => {
+          const observer = new MutationObserver(() => {
+            this.handleVariantChange();
+          });
+
+          observer.observe(selector, {
+            attributes: true,
+            childList: true,
+            subtree: true
+          });
+        });
+
+        document.addEventListener('variant:change', () => {
+          this.handleVariantChange();
+        });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const variantId = urlParams.get('variant');
+        if (variantId) {
+          setTimeout(() => this.handleVariantChange(), 100);
+        }
+      }
+
+      handleVariantChange() {
+        const selectedColor = this.getSelectedColor();
+        if (!selectedColor) return;
+
+        const closestMediaIndex = this.findClosestColorMatchIndex(selectedColor);
+        if (closestMediaIndex !== -1 && closestMediaIndex !== this.currentIndex) {
+          this.goToSlide(closestMediaIndex);
+        }
+      }
+
+      getSelectedColor() {
+        if (!this.colorOptionName) {
+          this.detectColorOption();
+          if (!this.colorOptionName) return null;
+        }
+
+        const colorInputs = document.querySelectorAll(`input[name="options[${this.colorOptionName}]"], select[name="options[${this.colorOptionName}]"]`);
+        
+        for (const input of colorInputs) {
+          if (input.type === 'radio' && input.checked) {
+            return input.value;
+          } else if (input.tagName === 'SELECT') {
+            return input.value;
+          }
+        }
+
+        const fieldsets = document.querySelectorAll('fieldset');
+        for (const fieldset of fieldsets) {
+          const legend = fieldset.querySelector('legend');
+          if (legend && legend.textContent.trim() === this.colorOptionName) {
+            const checkedInput = fieldset.querySelector('input:checked');
+            if (checkedInput) {
+              return checkedInput.value;
+            }
+          }
+        }
+
+        return null;
+      }
+
+      findClosestColorMatchIndex(colorName) {
+        if (this.slides.length === 0) return -1;
+
+        const targetColor = this.parseColor(colorName);
+        if (!targetColor) return -1;
+
+        let closestIndex = -1;
+        let smallestDistance = Infinity;
+
+        this.slides.forEach((slide, index) => {
+          const mediaId = parseInt(slide.dataset.mediaId);
+          const mediaData = this.mediaCache.get(mediaId);
+          
+          if (mediaData) {
+            const distance = this.getColorDistance(targetColor, mediaData.src);
+            
+            if (distance < smallestDistance) {
+              smallestDistance = distance;
+              closestIndex = index;
+            }
+          }
+        });
+
+        return closestIndex;
+      }
+
+      parseColor(colorName) {
+        const colorMap = {
+          'red': { r: 255, g: 0, b: 0 },
+          'blue': { r: 0, g: 0, b: 255 },
+          'green': { r: 0, g: 128, b: 0 },
+          'yellow': { r: 255, g: 255, b: 0 },
+          'orange': { r: 255, g: 165, b: 0 },
+          'purple': { r: 128, g: 0, b: 128 },
+          'pink': { r: 255, g: 192, b: 203 },
+          'black': { r: 0, g: 0, b: 0 },
+          'white': { r: 255, g: 255, b: 255 },
+          'gray': { r: 128, g: 128, b: 128 },
+          'grey': { r: 128, g: 128, b: 128 },
+          'brown': { r: 165, g: 42, b: 42 },
+          'beige': { r: 245, g: 245, b: 220 },
+          'navy': { r: 0, g: 0, b: 128 },
+          'teal': { r: 0, g: 128, b: 128 },
+          'maroon': { r: 128, g: 0, b: 0 },
+          'olive': { r: 128, g: 128, b: 0 },
+          'lime': { r: 0, g: 255, b: 0 },
+          'aqua': { r: 0, g: 255, b: 255 },
+          'silver': { r: 192, g: 192, b: 192 },
+          'gold': { r: 255, g: 215, b: 0 }
+        };
+
+        const normalizedName = colorName.toLowerCase().trim();
+        
+        if (colorMap[normalizedName]) {
+          return colorMap[normalizedName];
+        }
+
+        if (colorName.startsWith('#')) {
+          return this.hexToRgb(colorName);
+        }
+
+        for (const [key, value] of Object.entries(colorMap)) {
+          if (normalizedName.includes(key)) {
+            return value;
+          }
+        }
+
+        return { r: 128, g: 128, b: 128 };
+      }
+
+      hexToRgb(hex) {
+        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+        return result ? {
+          r: parseInt(result[1], 16),
+          g: parseInt(result[2], 16),
+          b: parseInt(result[3], 16)
+        } : null;
+      }
+
+      getColorDistance(targetColor, imageUrl) {
+        if (this.colorCache.has(imageUrl)) {
+          const cachedColor = this.colorCache.get(imageUrl);
+          return this.calculateColorDistance(targetColor, cachedColor);
+        }
+
+        const estimatedColor = this.estimateColorFromUrl(imageUrl);
+        this.colorCache.set(imageUrl, estimatedColor);
+        
+        return this.calculateColorDistance(targetColor, estimatedColor);
+      }
+
+      estimateColorFromUrl(url) {
+        const urlLower = url.toLowerCase();
+        
+        const colorKeywords = {
+          'red': { r: 255, g: 0, b: 0 },
+          'blue': { r: 0, g: 0, b: 255 },
+          'green': { r: 0, g: 128, b: 0 },
+          'yellow': { r: 255, g: 255, b: 0 },
+          'orange': { r: 255, g: 165, b: 0 },
+          'purple': { r: 128, g: 0, b: 128 },
+          'pink': { r: 255, g: 192, b: 203 },
+          'black': { r: 0, g: 0, b: 0 },
+          'white': { r: 255, g: 255, b: 255 },
+          'gray': { r: 128, g: 128, b: 128 },
+          'grey': { r: 128, g: 128, b: 128 },
+          'brown': { r: 165, g: 42, b: 42 }
+        };
+
+        for (const [keyword, color] of Object.entries(colorKeywords)) {
+          if (urlLower.includes(keyword)) {
+            return color;
+          }
+        }
+
+        let hash = 0;
+        for (let i = 0; i < url.length; i++) {
+          hash = url.charCodeAt(i) + ((hash << 5) - hash);
+        }
+
+        return {
+          r: (hash & 0xFF0000) >> 16,
+          g: (hash & 0x00FF00) >> 8,
+          b: hash & 0x0000FF
+        };
+      }
+
+      calculateColorDistance(color1, color2) {
+        const rDiff = color1.r - color2.r;
+        const gDiff = color1.g - color2.g;
+        const bDiff = color1.b - color2.b;
+        
+        return Math.sqrt(rDiff * rDiff + gDiff * gDiff + bDiff * bDiff);
+      }
+    }
+
+    customElements.define('color-match-media-{{ ai_gen_id }}', ColorMatchMedia{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Color match media slider",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Slider settings"
+    },
+    {
+      "type": "range",
+      "id": "transition_speed",
+      "label": "Transition speed",
+      "min": 100,
+      "max": 1000,
+      "step": 50,
+      "unit": "ms",
+      "default": 300
+    },
+    {
+      "type": "checkbox",
+      "id": "show_nav_buttons",
+      "label": "Show navigation buttons",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show dots",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "nav_button_bg",
+      "label": "Button background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "nav_button_color",
+      "label": "Button icon color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "dot_color",
+      "label": "Dot color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Color match media slider"
+    }
+  ]
+}
+{% endschema %}

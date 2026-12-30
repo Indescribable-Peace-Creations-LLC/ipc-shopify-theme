@@ -1,0 +1,558 @@
+{% doc %}
+  @prompt
+    I went and downloaded the dumbest fucking acts on the face of the Earth for variant color pickers and I downloaded it under your direction. What it did was not what you told me it was gonna do and it ended up deleting all of my variations on my products so now whenever anybody goes to a product page, they can’t select a variant. I need you to make a new block where it has all the variance for the color and size of the product. Preferably as close to the original as possible, and then if you’re able to do this, I would also like it for when somebody clicks a color on a variant that the product image changes to that represented color, I don’t want the variant picker buttons to be little circles with images in them. I’d rather it just be plain text with all the buttons looking the same, however the actual product image On a different section Of the page. I would like to be changed to the closest color variation that is already uploaded in media
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-variant-picker-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+  }
+
+  .ai-variant-picker__option-{{ ai_gen_id }} {
+    margin-bottom: 20px;
+  }
+
+  .ai-variant-picker__label-{{ ai_gen_id }} {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+    font-size: {{ block.settings.label_font_size }}px;
+    color: {{ block.settings.label_color }};
+  }
+
+  .ai-variant-picker__buttons-{{ ai_gen_id }} {
+    display: flex;
+    flex-wrap: wrap;
+    gap: {{ block.settings.button_spacing }}px;
+  }
+
+  .ai-variant-picker__button-{{ ai_gen_id }} {
+    padding: {{ block.settings.button_padding }}px {{ block.settings.button_padding | times: 1.5 }}px;
+    border: {{ block.settings.button_border_width }}px solid {{ block.settings.button_border_color }};
+    border-radius: {{ block.settings.button_border_radius }}px;
+    background-color: {{ block.settings.button_background }};
+    color: {{ block.settings.button_text_color }};
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: {{ block.settings.button_font_size }}px;
+    min-width: 60px;
+    text-align: center;
+  }
+
+  .ai-variant-picker__button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_background }};
+    color: {{ block.settings.button_hover_text_color }};
+    border-color: {{ block.settings.button_hover_border_color }};
+  }
+
+  .ai-variant-picker__button-{{ ai_gen_id }}.selected {
+    background-color: {{ block.settings.button_selected_background }};
+    color: {{ block.settings.button_selected_text_color }};
+    border-color: {{ block.settings.button_selected_border_color }};
+  }
+
+  .ai-variant-picker__button-{{ ai_gen_id }}.selected:hover {
+    background-color: {{ block.settings.button_selected_hover_background }};
+    color: {{ block.settings.button_selected_hover_text_color }};
+    border-color: {{ block.settings.button_selected_hover_border_color }};
+  }
+
+  .ai-variant-picker__button-{{ ai_gen_id }}:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .ai-variant-picker__unavailable-{{ ai_gen_id }} {
+    margin-top: 10px;
+    padding: 10px;
+    background-color: {{ block.settings.unavailable_bg_color }};
+    color: {{ block.settings.unavailable_text_color }};
+    border-radius: 4px;
+    font-size: 14px;
+    display: none;
+  }
+
+  .ai-variant-picker__unavailable-{{ ai_gen_id }}.show {
+    display: block;
+  }
+{% endstyle %}
+
+<variant-picker-{{ ai_gen_id }}
+  class="ai-variant-picker-{{ ai_gen_id }}"
+  data-product-id="{{ product.id }}"
+  data-section-id="{{ section.id }}"
+  {{ block.shopify_attributes }}
+>
+  {% unless product %}
+    <div style="padding: 20px; text-align: center; background: #f4f4f4; border-radius: 8px;">
+      <p style="margin: 0; color: #666;">This block displays product variants. Add it to a product page to see variants.</p>
+    </div>
+  {% else %}
+    {% for option in product.options_with_values %}
+      <div class="ai-variant-picker__option-{{ ai_gen_id }}" data-option-index="{{ forloop.index0 }}">
+        <label class="ai-variant-picker__label-{{ ai_gen_id }}">
+          {{ option.name }}:
+          <span class="ai-variant-picker__selected-value-{{ ai_gen_id }}">{{ option.selected_value }}</span>
+        </label>
+
+        <div class="ai-variant-picker__buttons-{{ ai_gen_id }}">
+          {% for value in option.values %}
+            {% assign variant_for_value = nil %}
+            {% assign is_available = false %}
+
+            {% for variant in product.variants %}
+              {% case forloop.index0 %}
+                {% when 0 %}
+                  {% if variant.option1 == value %}
+                    {% assign variant_for_value = variant %}
+                    {% if variant.available %}
+                      {% assign is_available = true %}
+                    {% endif %}
+                    {% break %}
+                  {% endif %}
+                {% when 1 %}
+                  {% if variant.option2 == value %}
+                    {% assign variant_for_value = variant %}
+                    {% if variant.available %}
+                      {% assign is_available = true %}
+                    {% endif %}
+                    {% break %}
+                  {% endif %}
+                {% when 2 %}
+                  {% if variant.option3 == value %}
+                    {% assign variant_for_value = variant %}
+                    {% if variant.available %}
+                      {% assign is_available = true %}
+                    {% endif %}
+                    {% break %}
+                  {% endif %}
+              {% endcase %}
+            {% endfor %}
+
+            <button
+              type="button"
+              class="ai-variant-picker__button-{{ ai_gen_id }} {% if option.selected_value == value %}selected{% endif %}"
+              data-option-value="{{ value | escape }}"
+              data-variant-id="{% if variant_for_value %}{{ variant_for_value.id }}{% endif %}"
+              data-variant-image="{% if variant_for_value.featured_image %}{{ variant_for_value.featured_image.src }}{% endif %}"
+              {% unless is_available %}disabled{% endunless %}
+            >
+              {{ value }}
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+
+    <div class="ai-variant-picker__unavailable-{{ ai_gen_id }}">
+      {{ block.settings.unavailable_message }}
+    </div>
+
+    <input type="hidden" name="id" data-variant-id-input value="{{ product.selected_or_first_available_variant.id }}">
+  {% endunless %}
+</variant-picker-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class VariantPicker{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.product = null;
+        this.currentVariant = null;
+        this.selectedOptions = {};
+      }
+
+      connectedCallback() {
+        const productId = this.dataset.productId;
+        if (!productId) return;
+
+        this.fetchProductData(productId);
+        this.setupEventListeners();
+      }
+
+      async fetchProductData(productId) {
+        try {
+          const response = await fetch(`/products/${this.getProductHandle()}.js`);
+          this.product = await response.json();
+          this.currentVariant = this.product.variants.find(v => v.id === parseInt(this.querySelector('[data-variant-id-input]').value));
+          this.initializeSelectedOptions();
+        } catch (error) {
+          console.error('Error fetching product data:', error);
+        }
+      }
+
+      getProductHandle() {
+        const urlParts = window.location.pathname.split('/');
+        return urlParts[urlParts.length - 1] || urlParts[urlParts.length - 2];
+      }
+
+      initializeSelectedOptions() {
+        if (!this.currentVariant) return;
+
+        this.selectedOptions = {
+          option1: this.currentVariant.option1,
+          option2: this.currentVariant.option2,
+          option3: this.currentVariant.option3
+        };
+      }
+
+      setupEventListeners() {
+        const buttons = this.querySelectorAll('.ai-variant-picker__button-{{ ai_gen_id }}');
+
+        buttons.forEach(button => {
+          button.addEventListener('click', (e) => {
+            if (button.disabled) return;
+
+            const optionValue = button.dataset.optionValue;
+            const optionContainer = button.closest('.ai-variant-picker__option-{{ ai_gen_id }}');
+            const optionIndex = optionContainer.dataset.optionIndex;
+
+            this.updateSelectedOption(optionIndex, optionValue);
+            this.updateUI(optionContainer, button);
+            this.updateVariant();
+          });
+        });
+      }
+
+      updateSelectedOption(optionIndex, value) {
+        const optionKey = `option${parseInt(optionIndex) + 1}`;
+        this.selectedOptions[optionKey] = value;
+      }
+
+      updateUI(optionContainer, selectedButton) {
+        const buttons = optionContainer.querySelectorAll('.ai-variant-picker__button-{{ ai_gen_id }}');
+        buttons.forEach(btn => btn.classList.remove('selected'));
+        selectedButton.classList.add('selected');
+
+        const label = optionContainer.querySelector('.ai-variant-picker__selected-value-{{ ai_gen_id }}');
+        if (label) {
+          label.textContent = selectedButton.dataset.optionValue;
+        }
+      }
+
+      updateVariant() {
+        if (!this.product) return;
+
+        const matchingVariant = this.product.variants.find(variant => {
+          return variant.option1 === this.selectedOptions.option1 &&
+                 (variant.option2 === this.selectedOptions.option2 || !this.selectedOptions.option2) &&
+                 (variant.option3 === this.selectedOptions.option3 || !this.selectedOptions.option3);
+        });
+
+        if (matchingVariant) {
+          this.currentVariant = matchingVariant;
+          this.updateVariantId(matchingVariant.id);
+          this.updateAvailability(matchingVariant.available);
+          this.updateURL(matchingVariant.id);
+          this.updateProductImage(matchingVariant);
+          this.dispatchVariantChangeEvent(matchingVariant);
+        }
+      }
+
+      updateVariantId(variantId) {
+        const input = this.querySelector('[data-variant-id-input]');
+        if (input) {
+          input.value = variantId;
+        }
+
+        const addToCartForms = document.querySelectorAll('form[action*="/cart/add"]');
+        addToCartForms.forEach(form => {
+          const formInput = form.querySelector('input[name="id"]');
+          if (formInput) {
+            formInput.value = variantId;
+          }
+        });
+      }
+
+      updateAvailability(isAvailable) {
+        const unavailableMessage = this.querySelector('.ai-variant-picker__unavailable-{{ ai_gen_id }}');
+        if (unavailableMessage) {
+          if (isAvailable) {
+            unavailableMessage.classList.remove('show');
+          } else {
+            unavailableMessage.classList.add('show');
+          }
+        }
+
+        const addToCartButtons = document.querySelectorAll('button[name="add"], button[type="submit"][form*="product"]');
+        addToCartButtons.forEach(button => {
+          if (isAvailable) {
+            button.disabled = false;
+            button.textContent = button.dataset.availableText || 'Add to cart';
+          } else {
+            button.disabled = true;
+            button.textContent = button.dataset.unavailableText || 'Sold out';
+          }
+        });
+      }
+
+      updateURL(variantId) {
+        if (!window.history.replaceState) return;
+
+        const url = new URL(window.location.href);
+        url.searchParams.set('variant', variantId);
+        window.history.replaceState({}, '', url.toString());
+      }
+
+      updateProductImage(variant) {
+        if (!variant.featured_image) return;
+
+        const imageUrl = variant.featured_image.src;
+        
+        const mainImages = document.querySelectorAll('.product__media img, .product-media img, .product__image img, [data-product-image], .product-single__photo img, img[src*="products/"]');
+        
+        mainImages.forEach(img => {
+          if (img.closest('.ai-variant-picker-{{ ai_gen_id }}')) return;
+          
+          const currentSrc = img.src;
+          if (currentSrc && currentSrc.includes('products/')) {
+            img.src = imageUrl;
+            if (img.srcset) {
+              img.srcset = imageUrl;
+            }
+
+            if (img.parentElement && img.parentElement.tagName === 'A') {
+              img.parentElement.href = imageUrl;
+            }
+          }
+        });
+
+        const mediaGallery = document.querySelector('[data-media-gallery], .product__media-list, .product-single__photos');
+        if (mediaGallery && variant.featured_media) {
+          const targetMedia = mediaGallery.querySelector(`[data-media-id="${variant.featured_media.id}"]`);
+          if (targetMedia) {
+            targetMedia.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+
+        const thumbnails = document.querySelectorAll('[data-thumbnail], .product__media-toggle, .product-single__thumbnail');
+        thumbnails.forEach(thumb => {
+          const thumbImg = thumb.querySelector('img');
+          if (thumbImg && thumbImg.src.includes(variant.featured_image.src.split('?')[0])) {
+            thumb.click();
+          }
+        });
+      }
+
+      dispatchVariantChangeEvent(variant) {
+        this.dispatchEvent(new CustomEvent('variant:change', {
+          detail: { variant },
+          bubbles: true
+        }));
+      }
+    }
+
+    customElements.define('variant-picker-{{ ai_gen_id }}', VariantPicker{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product variant picker",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Option labels"
+    },
+    {
+      "type": "range",
+      "id": "label_font_size",
+      "label": "Font size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "label_color",
+      "label": "Color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Variant buttons"
+    },
+    {
+      "type": "range",
+      "id": "button_spacing",
+      "label": "Spacing",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "button_padding",
+      "label": "Padding",
+      "min": 6,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "label": "Font size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "button_border_width",
+      "label": "Border width",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "Border",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "header",
+      "content": "Hover state"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background",
+      "label": "Background",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_border_color",
+      "label": "Border",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "header",
+      "content": "Selected state"
+    },
+    {
+      "type": "color",
+      "id": "button_selected_background",
+      "label": "Background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_selected_text_color",
+      "label": "Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_selected_border_color",
+      "label": "Border",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Selected hover state"
+    },
+    {
+      "type": "color",
+      "id": "button_selected_hover_background",
+      "label": "Background",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "button_selected_hover_text_color",
+      "label": "Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_selected_hover_border_color",
+      "label": "Border",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "header",
+      "content": "Unavailable message"
+    },
+    {
+      "type": "text",
+      "id": "unavailable_message",
+      "label": "Message",
+      "default": "This variant is currently unavailable"
+    },
+    {
+      "type": "color",
+      "id": "unavailable_bg_color",
+      "label": "Background",
+      "default": "#fff3cd"
+    },
+    {
+      "type": "color",
+      "id": "unavailable_text_color",
+      "label": "Text",
+      "default": "#856404"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product variant picker"
+    }
+  ]
+}
+{% endschema %}

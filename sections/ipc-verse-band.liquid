@@ -1,0 +1,11 @@
+{%- comment -%} sections/ipc-verse-band.liquid — dark verse band, editable in theme editor.
+Add to homepage and product template via "Add section". {%- endcomment -%}
+<section class="ipc-verse">
+  <blockquote>{{ section.settings.verse }}<cite>{{ section.settings.reference }}</cite></blockquote>
+</section>
+{% schema %}
+{"name":"IPC verse band","tag":"div","settings":[
+ {"type":"textarea","id":"verse","label":"Verse","default":"Peace I leave with you; my peace I give you. I do not give to you as the world gives. Do not let your hearts be troubled and do not be afraid."},
+ {"type":"text","id":"reference","label":"Reference","default":"John 14:27"}],
+ "presets":[{"name":"IPC verse band"}]}
+{% endschema %}
