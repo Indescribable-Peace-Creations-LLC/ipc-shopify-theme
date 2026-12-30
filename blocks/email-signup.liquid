@@ -12,16 +12,16 @@
     </div>
   {% endif %}
   {%- form 'customer', class: 'email-signup__form spacing-style' %}
+    <label
+      for="EmailInput-{{ block.id }}"
+      class="email-signup__label"
+    >
+      {{ 'blocks.email_signup.label' | t }}
+    </label>
     <div
       class="email-signup__input-group {% if block_settings.integrated_button and block_settings.border_style != 'underline' %}email-signup__input-group--integrated{% endif %} {% if block_settings.border_style == 'underline' %}email-signup__input-group--underline{% endif %} {% if block_settings.border_style == 'none' %}email-signup__input-group--no-border{% endif %} {% if block_settings.display_type == 'arrow' %}email-signup__input-group--arrow{% endif %} {% if block_settings.inherit_color_scheme == false %}color-{{ block_settings.color_scheme }}{% endif %}"
       style="--border-width: {{ block_settings.border_width }}px; --border-radius: {{ block_settings.border_radius }}px;"
     >
-      <label
-        for="EmailInput-{{ block.id }}"
-        class="visually-hidden"
-      >
-        {{ 'blocks.email_signup.label' | t }}
-      </label>
       <input
         id="EmailInput-{{ block.id }}"
         class="email-signup__input email-signup__input--{{ block_settings.border_style }} {{ block_settings.input_type_preset }} {{ block_settings.border_variation }}"
@@ -100,8 +100,8 @@
 {% stylesheet %}
   .email-signup-block {
     --arrow-button-size: 58px;
-    --arrow-button-size-integrated: 42px;
-    --arrow-button-size-small: 20px;
+    --arrow-button-size-integrated: 44px;
+    --arrow-button-size-small: 44px;
     --arrow-icon-size: 32px;
     --arrow-icon-size-small: 24px;
 
@@ -120,6 +120,14 @@
   .email-signup__form {
     display: flex;
     flex-direction: column;
+  }
+
+  .email-signup__label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: currentColor;
   }
 
   .email-signup__input-group {
@@ -214,7 +222,8 @@
     border-radius: 0;
 
     &:focus-visible {
-      outline: none;
+      outline: 2px solid var(--ipc-gold, #B8923A);
+      outline-offset: 2px;
     }
   }
 
@@ -241,9 +250,20 @@
     }
   }
 
+  .email-signup__input:focus-visible,
+  .email-signup__button:focus-visible {
+    outline: 2px solid var(--ipc-gold, #B8923A);
+    outline-offset: 2px;
+  }
+
   .email-signup__button--arrow {
     width: var(--arrow-button-size-small);
     height: var(--arrow-button-size-small);
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 0;
 
     &:not(.email-signup__button--integrated) {

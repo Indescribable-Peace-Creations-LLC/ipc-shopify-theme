@@ -24,7 +24,7 @@
   position: absolute;
   left: 8px;
   bottom: 8px;
-  min-height: 38px;
+  min-height: 44px;
   min-width: 44px;
   padding: 0 12px;
   border-radius: 999px;
@@ -71,8 +71,8 @@
 .ipc-qc__btn {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -142,17 +142,17 @@ html.ipc-qc-keep-qa .card-gallery:has(> .ipc-qc) .quick-add__product-form-compon
 
 /* Compact cards (e.g. 2-up grid on a 390px phone): keep both controls on one row. */
 @container card-gallery-container (max-width: 230px) {
-  .ipc-qc__buy { left: 6px; bottom: 6px; padding: 0 7px; font-size: 12px; }
+  .ipc-qc__buy { left: 6px; bottom: 6px; min-height: 42px; padding: 0 7px; font-size: 12px; }
   .ipc-qc__pill { right: 6px; bottom: 6px; }
-  .ipc-qc__btn { width: 29px; height: 36px; font-size: 21px; }
-  .ipc-qc__qty { min-width: 17px; font-size: 14px; }
-  .ipc-qc__soldout { left: 6px; bottom: 48px; }
-  .ipc-qc__msg { right: 6px; bottom: 48px; font-size: 12px; }
+  .ipc-qc__btn { width: 32px; height: 42px; font-size: 21px; }
+  .ipc-qc__qty { min-width: 16px; font-size: 14px; }
+  .ipc-qc__soldout { left: 6px; bottom: 52px; }
+  .ipc-qc__msg { right: 6px; bottom: 52px; font-size: 12px; }
 }
 @container card-gallery-container (max-width: 175px) {
-  .ipc-qc__buy { padding-left: 5px; padding-right: 5px; font-size: 11px; }
-  .ipc-qc__btn { width: 27px; }
-  .ipc-qc__qty { min-width: 15px; }
+  .ipc-qc__buy { min-height: 42px; padding-left: 6px; padding-right: 6px; font-size: 11px; }
+  .ipc-qc__btn { width: 30px; height: 42px; }
+  .ipc-qc__qty { min-width: 14px; }
 }
 /* Theme's tiny "zoom-out" grid view: no overlay. */
 [product-grid-view="zoom-out"] .ipc-qc { display: none; }

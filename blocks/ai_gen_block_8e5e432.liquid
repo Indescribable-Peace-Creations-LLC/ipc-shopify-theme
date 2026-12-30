@@ -124,32 +124,99 @@
 
   .ai-holographic-slider__navigation-{{ ai_gen_id }} {
     position: absolute;
-    bottom: 20px;
+    bottom: 8px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    gap: 10px;
+    align-items: center;
+    gap: 0;
     z-index: 10;
+    max-width: 100%;
   }
 
   .ai-holographic-slider__dot-{{ ai_gen_id }} {
-    width: 12px;
-    height: 12px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
     border-radius: 50%;
-    background-color: rgba(255, 255, 255, 0.5);
+    background-color: transparent;
     border: none;
     cursor: pointer;
-    transition: all 0.3s ease;
     padding: 0;
   }
 
-  .ai-holographic-slider__dot-{{ ai_gen_id }}.active {
-    background-color: {{ block.settings.dot_active_color }};
-    transform: scale(1.2);
+  .ai-holographic-slider__dot-{{ ai_gen_id }}::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.55);
+    transition: transform 0.3s ease, background-color 0.3s ease;
   }
 
-  .ai-holographic-slider__dot-{{ ai_gen_id }}:hover {
-    background-color: rgba(255, 255, 255, 0.8);
+  .ai-holographic-slider__dot-{{ ai_gen_id }}.active::before {
+    background-color: {{ block.settings.dot_active_color }};
+    transform: scale(1.25);
+  }
+
+  .ai-holographic-slider__dot-{{ ai_gen_id }}:hover::before {
+    background-color: rgba(255, 255, 255, 0.85);
+  }
+
+  .ai-holographic-slider__dot-{{ ai_gen_id }}:focus-visible,
+  .ai-holographic-slider__toggle-{{ ai_gen_id }}:focus-visible {
+    outline: 2px solid #E9D9A6;
+    outline-offset: -2px;
+  }
+
+  .ai-holographic-slider__toggle-{{ ai_gen_id }} {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    margin-left: 4px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    background: rgba(20, 20, 20, 0.65);
+    color: #FAF7F2;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.2s ease;
+  }
+
+  .ai-holographic-slider__toggle-{{ ai_gen_id }}:hover {
+    background: rgba(20, 20, 20, 0.88);
+  }
+
+  .ai-holographic-slider__toggle-{{ ai_gen_id }} svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-holographic-slider__dot-{{ ai_gen_id }} {
+      width: 36px;
+      min-width: 36px;
+      height: 44px;
+      min-height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ai-holographic-slider__slide-{{ ai_gen_id }},
+    .ai-holographic-slider__dot-{{ ai_gen_id }}::before,
+    .ai-holographic-slider__button-{{ ai_gen_id }} {
+      transition: none;
+    }
   }
 
   .ai-holographic-slider__button-wrapper-{{ ai_gen_id }} {
@@ -258,11 +325,24 @@
       <div class="ai-holographic-slider__navigation-{{ ai_gen_id }}">
         {% for product in block.settings.products %}
           <button
+            type="button"
             class="ai-holographic-slider__dot-{{ ai_gen_id }} {% if forloop.first %}active{% endif %}"
             data-slide="{{ forloop.index }}"
             aria-label="Go to {{ product.title }}"
           ></button>
         {% endfor %}
+        {% if block.settings.autoplay %}
+          <button
+            type="button"
+            class="ai-holographic-slider__toggle-{{ ai_gen_id }}"
+            aria-label="Pause slideshow"
+            aria-pressed="false"
+            data-slider-toggle
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true" data-icon-pause><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>
+            <svg viewBox="0 0 16 16" aria-hidden="true" data-icon-play hidden><polygon points="4,2 14,8 4,14"/></svg>
+          </button>
+        {% endif %}
       </div>
     {% endif %}
   </div>
@@ -283,17 +363,26 @@
         super();
         this.currentSlide = 0;
         this.autoplayInterval = null;
+        this.isPaused = false;
+        this.motionQuery = null;
+        this.onMotionChange = null;
       }
 
       connectedCallback() {
         this.slides = this.querySelectorAll('.ai-holographic-slider__slide-{{ ai_gen_id }}');
         this.dots = this.querySelectorAll('.ai-holographic-slider__dot-{{ ai_gen_id }}');
+        this.toggleBtn = this.querySelector('[data-slider-toggle]');
+        this.pauseIcon = this.querySelector('[data-icon-pause]');
+        this.playIcon = this.querySelector('[data-icon-play]');
         this.autoplayEnabled = {{ block.settings.autoplay }};
         this.autoplaySpeed = {{ block.settings.autoplay_speed }} * 1000;
+        this.motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        this.isPaused = !!(this.motionQuery && this.motionQuery.matches);
 
         this.setupEventListeners();
-        
-        if (this.autoplayEnabled && this.slides.length > 1) {
+        this.updateToggleUI();
+
+        if (this.autoplayEnabled && this.slides.length > 1 && !this.isPaused) {
           this.startAutoplay();
         }
       }
@@ -302,11 +391,46 @@
         this.dots.forEach((dot, index) => {
           dot.addEventListener('click', () => {
             this.goToSlide(index);
-            if (this.autoplayEnabled) {
+            if (this.autoplayEnabled && !this.isPaused) {
               this.resetAutoplay();
             }
           });
         });
+
+        if (this.toggleBtn) {
+          this.toggleBtn.addEventListener('click', () => {
+            if (this.isPaused) {
+              this.isPaused = false;
+              this.updateToggleUI();
+              if (this.autoplayEnabled && this.slides.length > 1) {
+                this.startAutoplay();
+              }
+            } else {
+              this.isPaused = true;
+              this.stopAutoplay();
+              this.updateToggleUI();
+            }
+          });
+        }
+
+        if (this.motionQuery && this.motionQuery.addEventListener) {
+          this.onMotionChange = (e) => {
+            if (e.matches) {
+              this.isPaused = true;
+              this.stopAutoplay();
+              this.updateToggleUI();
+            }
+          };
+          this.motionQuery.addEventListener('change', this.onMotionChange);
+        }
+      }
+
+      updateToggleUI() {
+        if (!this.toggleBtn) return;
+        this.toggleBtn.setAttribute('aria-pressed', this.isPaused ? 'true' : 'false');
+        this.toggleBtn.setAttribute('aria-label', this.isPaused ? 'Play slideshow' : 'Pause slideshow');
+        if (this.pauseIcon) this.pauseIcon.hidden = this.isPaused;
+        if (this.playIcon) this.playIcon.hidden = !this.isPaused;
       }
 
       goToSlide(index) {
@@ -329,19 +453,30 @@
       }
 
       startAutoplay() {
+        this.stopAutoplay();
         this.autoplayInterval = setInterval(() => {
           this.nextSlide();
         }, this.autoplaySpeed);
       }
 
+      stopAutoplay() {
+        if (this.autoplayInterval) {
+          clearInterval(this.autoplayInterval);
+          this.autoplayInterval = null;
+        }
+      }
+
       resetAutoplay() {
-        clearInterval(this.autoplayInterval);
-        this.startAutoplay();
+        this.stopAutoplay();
+        if (!this.isPaused) {
+          this.startAutoplay();
+        }
       }
 
       disconnectedCallback() {
-        if (this.autoplayInterval) {
-          clearInterval(this.autoplayInterval);
+        this.stopAutoplay();
+        if (this.motionQuery && this.onMotionChange && this.motionQuery.removeEventListener) {
+          this.motionQuery.removeEventListener('change', this.onMotionChange);
         }
       }
     }
