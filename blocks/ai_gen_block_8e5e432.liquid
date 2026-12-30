@@ -433,8 +433,14 @@
         if (!this.toggleBtn) return;
         this.toggleBtn.setAttribute('aria-pressed', this.isPaused ? 'true' : 'false');
         this.toggleBtn.setAttribute('aria-label', this.isPaused ? 'Play slideshow' : 'Pause slideshow');
-        if (this.pauseIcon) this.pauseIcon.hidden = this.isPaused;
-        if (this.playIcon) this.playIcon.hidden = !this.isPaused;
+        if (this.pauseIcon) {
+          if (this.isPaused) this.pauseIcon.setAttribute('hidden', '');
+          else this.pauseIcon.removeAttribute('hidden');
+        }
+        if (this.playIcon) {
+          if (this.isPaused) this.playIcon.removeAttribute('hidden');
+          else this.playIcon.setAttribute('hidden', '');
+        }
       }
 
       goToSlide(index) {
